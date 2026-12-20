@@ -1,0 +1,162 @@
+
+!
+version 15.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname r26
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+no aaa new-model
+mmi polling-interval 60
+no mmi auto-configure
+no mmi pvc
+mmi snmp-timeout 180
+!
+!
+!
+!
+!
+!
+!
+!
+
+
+!
+!
+!
+!
+ip cef
+no ipv6 cef
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+!
+redundancy
+!
+!
+! 
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Loopback0
+ no shutdown
+ ip address 172.30.0.26 255.255.255.255
+ ip router isis 1
+!
+interface Ethernet0/0
+ no shutdown
+ description to_r24
+ ip address 172.30.12.2 255.255.255.252
+ ip router isis 1
+!
+interface Ethernet0/1
+ no shutdown
+ description to_r28_static
+ ip address 172.30.31.1 255.255.255.252
+!
+interface Ethernet0/2
+ no shutdown
+ description to_r25
+ ip address 172.30.13.2 255.255.255.252
+ ip router isis 1
+!
+interface Ethernet0/3
+ no shutdown
+ description to_r18_ebgp
+ ip address 172.30.51.1 255.255.255.252
+!
+interface Ethernet1/0
+ no shutdown
+ no ip address
+ shutdown
+!
+interface Ethernet1/1
+ no shutdown
+ no ip address
+ shutdown
+!
+interface Ethernet1/2
+ no shutdown
+ no ip address
+ shutdown
+!
+interface Ethernet1/3
+ no shutdown
+ no ip address
+ shutdown
+!
+router isis 1
+ net 49.0001.0000.0000.0026.00
+ is-type level-2-only
+ metric-style wide
+!
+router bgp 520
+ bgp router-id 172.30.0.26
+ bgp log-neighbor-changes
+ redistribute static route-map br2_static
+ neighbor 172.30.0.23 remote-as 520
+ neighbor 172.30.0.23 update-source Loopback0
+ neighbor 172.30.0.23 next-hop-self
+ neighbor 172.30.0.24 remote-as 520
+ neighbor 172.30.0.24 update-source Loopback0
+ neighbor 172.30.0.24 next-hop-self
+ neighbor 172.30.0.25 remote-as 520
+ neighbor 172.30.0.25 update-source Loopback0
+ neighbor 172.30.0.25 next-hop-self
+ neighbor 172.30.51.2 remote-as 2042
+!
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+ip route 198.51.102.0 255.255.255.0 172.30.31.2
+!
+!
+ip prefix-list br2_static seq 5 permit 198.51.102.0/24
+!
+route-map br2_static permit 10
+ match ip address prefix-list br2_static
+!
+!
+!
+control-plane
+!
+!
+!
+!
+!
+!
+!
+!
+line con 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ login
+ transport input none
+!
+!
+end

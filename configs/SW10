@@ -1,0 +1,164 @@
+
+!
+! Last configuration change at 21:59:10 UTC Sun Dec 20 2026
+! NVRAM config last updated at 22:47:52 UTC Sun Dec 20 2026
+!
+version 15.2
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+service compress-config
+!
+hostname SW10
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+no aaa new-model
+!
+!
+!
+!
+!
+!
+ip dhcp excluded-address 10.30.10.1 10.30.10.9
+ip dhcp excluded-address 10.30.10.10 10.30.10.129
+ip dhcp excluded-address 10.30.20.1 10.30.20.9
+ip dhcp excluded-address 10.30.20.10 10.30.20.129
+!
+ip dhcp pool VLAN10
+ network 10.30.10.0 255.255.255.0
+ default-router 10.30.10.1 
+ dns-server 198.51.101.18 
+ lease 0 8
+!
+ip dhcp pool VLAN20
+ network 10.30.20.0 255.255.255.0
+ default-router 10.30.20.1 
+ dns-server 198.51.101.18 
+ lease 0 8
+!
+!
+ip cef
+no ipv6 cef
+!
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+vlan internal allocation policy ascending
+!
+! 
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Port-channel1
+ no shutdown
+ switchport trunk allowed vlan 10,20,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface Ethernet0/0
+ no shutdown
+ switchport trunk allowed vlan 10,20,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 1 mode active
+!
+interface Ethernet0/1
+ no shutdown
+ switchport trunk allowed vlan 10,20,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 1 mode active
+!
+interface Ethernet0/2
+ no shutdown
+ description VPC
+ switchport access vlan 20
+ switchport mode access
+!
+interface Ethernet0/3
+ no shutdown
+ description to_R17
+ no switchport
+ ip address 10.30.62.2 255.255.255.252
+ duplex auto
+!
+interface Ethernet1/0
+ no shutdown
+ description to_R16
+ no switchport
+ ip address 10.30.63.2 255.255.255.252
+ duplex auto
+!
+interface Ethernet1/1
+ no shutdown
+!
+interface Ethernet1/2
+ no shutdown
+!
+interface Ethernet1/3
+ no shutdown
+!
+interface Vlan10
+ no shutdown
+ ip address 10.30.10.3 255.255.255.0
+ standby 10 ip 10.30.10.1
+ standby 10 priority 90
+ standby 10 preempt
+!
+interface Vlan20
+ no shutdown
+ ip address 10.30.20.3 255.255.255.0
+ standby 20 ip 10.30.20.1
+ standby 20 priority 110
+ standby 20 preempt
+!
+interface Vlan99
+ no shutdown
+ ip address 10.30.251.10 255.255.255.0
+!
+!
+router eigrp 2042
+ network 10.30.0.0 0.0.255.255
+ passive-interface default
+ no passive-interface Vlan10
+ no passive-interface Vlan20
+ no passive-interface Vlan99
+ no passive-interface Ethernet1/0
+ no passive-interface Ethernet0/3
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+!
+!
+!
+!
+!
+control-plane
+!
+!
+line con 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ login
+!
+ntp source Vlan99
+ntp server 10.30.41.3
+!
+end

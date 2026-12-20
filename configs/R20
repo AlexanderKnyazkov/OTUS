@@ -1,0 +1,123 @@
+
+!
+! Last configuration change at 21:16:05 UTC Sun Dec 20 2026
+! NVRAM config last updated at 22:47:47 UTC Sun Dec 20 2026
+!
+version 15.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R20
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+no aaa new-model
+mmi polling-interval 60
+no mmi auto-configure
+no mmi pvc
+mmi snmp-timeout 180
+!
+!
+!
+!
+!
+!
+!
+!
+
+
+!
+!
+!
+!
+ip cef
+no ipv6 cef
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+!
+redundancy
+!
+!
+! 
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Loopback0
+ no shutdown
+ ip address 10.30.255.20 255.255.255.255
+!
+interface Ethernet0/0
+ no shutdown
+ description LAN
+ ip address 10.30.32.1 255.255.255.0
+!
+interface Ethernet0/1
+ no shutdown
+ no ip address
+ shutdown
+!
+interface Ethernet0/2
+ no shutdown
+ no ip address
+ shutdown
+!
+interface Ethernet0/3
+ no shutdown
+ description to_R16
+ ip address 10.30.49.2 255.255.255.0
+!
+!
+router eigrp 2042
+ network 10.30.0.0 0.0.255.255
+ passive-interface default
+ no passive-interface Ethernet0/3
+!
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+!
+!
+!
+!
+control-plane
+!
+!
+!
+!
+!
+!
+!
+!
+line con 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ login
+ transport input none
+!
+ntp server 10.30.41.3
+!
+end

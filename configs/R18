@@ -1,0 +1,211 @@
+
+!
+! Last configuration change at 21:04:12 UTC Sun Dec 20 2026
+! NVRAM config last updated at 22:47:40 UTC Sun Dec 20 2026
+!
+version 15.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R18
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+no aaa new-model
+mmi polling-interval 60
+no mmi auto-configure
+no mmi pvc
+mmi snmp-timeout 180
+!
+!
+!
+!
+!
+!
+!
+!
+
+
+!
+!
+!
+!
+ip cef
+no ipv6 cef
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+!
+redundancy
+!
+!
+! 
+!
+!
+!
+!
+crypto isakmp policy 10
+ encr aes 256
+ authentication pre-share
+ group 14
+crypto isakmp key dmvpn_lab_key address 0.0.0.0        
+!
+!
+crypto ipsec transform-set ts_dmvpn esp-aes 256 esp-sha-hmac 
+ mode transport
+!
+!
+crypto ipsec profile prof_dmvpn
+ set transform-set ts_dmvpn 
+!
+!
+!
+!
+!
+!
+interface Loopback0
+ no shutdown
+ ip address 10.30.255.18 255.255.255.255
+!
+interface Loopback1
+ no shutdown
+ ip address 198.51.101.18 255.255.255.255
+!
+interface Tunnel0
+ no shutdown
+ description dmvpn_spoke1
+ ip address 10.20.250.18 255.255.255.0
+ no ip redirects
+ ip mtu 1400
+ ip nhrp network-id 1
+ ip nhrp nhs 10.20.250.14 nbma 198.51.100.14 multicast
+ ip nhrp nhs 10.20.250.15 nbma 198.51.100.15 multicast
+ ip nhrp shortcut
+ ip tcp adjust-mss 1360
+ ip ospf network broadcast
+ ip ospf priority 0
+ tunnel source Loopback1
+ tunnel mode gre multipoint
+ tunnel protection ipsec profile prof_dmvpn
+!
+interface Ethernet0/0
+ no shutdown
+ description to_r16
+ ip address 10.30.41.3 255.255.255.0
+ ip nat inside
+ ip virtual-reassembly in
+!
+interface Ethernet0/1
+ no shutdown
+ description to_r17
+ ip address 10.30.40.2 255.255.255.0
+ ip nat inside
+ ip virtual-reassembly in
+!
+interface Ethernet0/2
+ no shutdown
+ description to_R22_uplink
+ ip address 172.30.50.2 255.255.255.252
+ ip nat outside
+ ip virtual-reassembly in
+!
+interface Ethernet0/3
+ no shutdown
+ description to_R21_uplink
+ ip address 172.30.51.2 255.255.255.252
+ ip nat outside
+ ip virtual-reassembly in
+!
+!
+router eigrp 2042
+ network 10.30.0.0 0.0.255.255
+ redistribute static metric 1000000 10 255 1 1500 route-map DEFAULT_ONLY
+ redistribute ospf 1 metric 1000000 10 255 1 1500 route-map o2e
+ passive-interface default
+ no passive-interface Ethernet0/1
+ no passive-interface Ethernet0/0
+!
+router ospf 1
+ router-id 10.30.255.18
+ redistribute eigrp 2042 subnets route-map e20
+ network 10.20.250.0 0.0.0.255 area 0
+ distribute-list prefix ospf_in in
+!
+router bgp 2042
+ bgp log-neighbor-changes
+ network 198.51.101.0
+ neighbor 172.30.50.1 remote-as 520
+ neighbor 172.30.50.1 prefix-list BR1_OUT out
+ neighbor 172.30.51.1 remote-as 520
+ neighbor 172.30.51.1 prefix-list BR1_OUT out
+!
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+ip nat pool BR1_NAT 198.51.101.200 198.51.101.223 netmask 255.255.255.0
+ip nat inside source list BR1_INSIDE pool BR1_NAT overload
+ip route 0.0.0.0 0.0.0.0 172.30.50.1
+ip route 0.0.0.0 0.0.0.0 172.30.51.1 210
+ip route 198.51.101.0 255.255.255.0 Null0
+!
+ip access-list standard BR1_INSIDE
+ permit 10.30.0.0 0.0.255.255
+ip access-list standard DEFAULT_ONLY
+ permit 0.0.0.0
+!
+!
+ip prefix-list BR1_OUT seq 10 permit 198.51.101.0/24
+!
+ip prefix-list br1_grey seq 5 permit 10.30.0.0/16 le 32
+!
+ip prefix-list offis_grey seq 5 deny 10.20.250.0/24
+ip prefix-list offis_grey seq 10 permit 10.20.0.0/16 le 32
+!
+ip prefix-list ospf_in seq 5 deny 0.0.0.0/0
+ip prefix-list ospf_in seq 10 permit 0.0.0.0/0 le 32
+!
+route-map DEFAULT_ONLY permit 10
+ match ip address DEFAULT_ONLY
+!
+route-map o2e permit 10
+ match ip address prefix-list offis_grey
+!
+route-map e20 permit 10
+ match ip address prefix-list br1_grey
+!
+!
+!
+control-plane
+!
+!
+!
+!
+!
+!
+!
+!
+line con 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ login
+ transport input none
+!
+ntp master 5
+ntp server 10.20.250.14 prefer
+ntp server 10.20.250.15
+!
+end

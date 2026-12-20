@@ -1,0 +1,100 @@
+
+!
+! Last configuration change at 21:19:31 UTC Sun Dec 20 2026
+! NVRAM config last updated at 22:47:44 UTC Sun Dec 20 2026
+!
+version 15.2
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+service compress-config
+!
+hostname sw29
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+no aaa new-model
+!
+!
+!
+!
+!
+!
+!
+!
+ip cef
+no ipv6 cef
+!
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+vlan internal allocation policy ascending
+!
+! 
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Ethernet0/0
+ no shutdown
+ description vpc30
+ switchport access vlan 10
+ switchport trunk encapsulation dot1q
+ switchport mode access
+!
+interface Ethernet0/1
+ no shutdown
+ description vpc31
+ switchport access vlan 10
+ switchport trunk encapsulation dot1q
+ switchport mode access
+!
+interface Ethernet0/2
+ no shutdown
+ description to_r28
+ switchport trunk allowed vlan 10,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface Ethernet0/3
+ no shutdown
+ shutdown
+!
+interface Vlan99
+ no shutdown
+ ip address 10.20.251.29 255.255.255.0
+!
+ip default-gateway 10.20.251.28
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+!
+!
+!
+!
+!
+control-plane
+!
+!
+line con 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ login
+!
+ntp server 10.20.251.28
+!
+end

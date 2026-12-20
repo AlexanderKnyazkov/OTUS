@@ -1,0 +1,149 @@
+
+!
+! No configuration change since last restart
+! NVRAM config last updated at 22:47:24 UTC Sun Dec 20 2026
+!
+version 15.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname r12
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+no aaa new-model
+mmi polling-interval 60
+no mmi auto-configure
+no mmi pvc
+mmi snmp-timeout 180
+!
+!
+!
+!
+!
+!
+!
+!
+
+
+!
+!
+!
+!
+ip cef
+no ipv6 cef
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+!
+redundancy
+!
+!
+! 
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Loopback0
+ no shutdown
+ ip address 10.20.255.12 255.255.255.255
+!
+interface Ethernet0/0
+ no shutdown
+ ip address 10.20.45.1 255.255.255.0
+ ip ospf network point-to-point
+!
+interface Ethernet0/1
+ no shutdown
+ ip address 10.20.46.1 255.255.255.0
+ ip ospf network point-to-point
+!
+interface Ethernet0/2
+ no shutdown
+ ip address 10.20.40.2 255.255.255.0
+ ip ospf network point-to-point
+!
+interface Ethernet0/3
+ no shutdown
+ ip address 10.20.42.2 255.255.255.0
+ ip ospf network point-to-point
+!
+interface Ethernet1/0
+ no shutdown
+ ip address 10.20.44.1 255.255.255.0
+ ip ospf network point-to-point
+!
+interface Ethernet1/1
+ no shutdown
+ no ip address
+ shutdown
+!
+interface Ethernet1/2
+ no shutdown
+ no ip address
+ shutdown
+!
+interface Ethernet1/3
+ no shutdown
+ no ip address
+ shutdown
+!
+router ospf 1
+ router-id 10.20.255.12
+ passive-interface Loopback0
+ network 10.20.40.0 0.0.0.255 area 0
+ network 10.20.42.0 0.0.0.255 area 0
+ network 10.20.44.0 0.0.0.255 area 0
+ network 10.20.45.0 0.0.0.255 area 10
+ network 10.20.46.0 0.0.0.255 area 10
+ network 10.20.255.12 0.0.0.0 area 0
+!
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+!
+!
+!
+!
+control-plane
+!
+!
+!
+!
+!
+!
+!
+!
+line con 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ login
+ transport input none
+!
+ntp source Loopback0
+ntp server 198.51.100.14 prefer
+ntp server 198.51.100.15
+!
+end
