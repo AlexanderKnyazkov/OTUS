@@ -1,7 +1,7 @@
 
 !
-! Last configuration change at 21:04:57 UTC Sun Dec 20 2026
-! NVRAM config last updated at 22:47:36 UTC Sun Dec 20 2026
+! Last configuration change at 11:40:36 UTC Mon Dec 21 2026
+! NVRAM config last updated at 11:41:22 UTC Mon Dec 21 2026
 !
 version 15.4
 service timestamps debug datetime msec
@@ -167,6 +167,7 @@ interface Ethernet1/3
 router ospf 1
  network 10.20.12.0 0.0.0.255 area 0
  network 10.20.250.0 0.0.0.255 area 0
+ distribute-list prefix ospf_in in
 !
 ip forward-protocol nd
 !
@@ -185,6 +186,9 @@ ip access-list extended acl_to_r25
  permit ip any 192.168.3.0 0.0.0.255
  deny   ip any any
 !
+!
+ip prefix-list ospf_in seq 5 deny 0.0.0.0/0
+ip prefix-list ospf_in seq 10 permit 0.0.0.0/0 le 32
 !
 !
 !
