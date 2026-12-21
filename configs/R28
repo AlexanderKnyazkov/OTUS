@@ -94,7 +94,7 @@ interface Tunnel0
  description dmvpn_spoke2
  ip address 10.20.250.28 255.255.255.0
  no ip redirects
- ip mtu 1400
+ ip mtu 1360
  ip nhrp network-id 1
  ip nhrp nhs 10.20.250.14 nbma 198.51.100.14 multicast
  ip nhrp nhs 10.20.250.15 nbma 198.51.100.15 multicast

@@ -90,7 +90,7 @@ interface Tunnel0
  description dmvpn_hub1
  ip address 10.20.250.14 255.255.255.0
  no ip redirects
- ip mtu 1400
+ ip mtu 1360
  ip nhrp map multicast dynamic
  ip nhrp map 10.20.250.15 198.51.100.15
  ip nhrp map multicast 198.51.100.15
